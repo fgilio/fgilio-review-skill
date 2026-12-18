@@ -61,7 +61,7 @@ Then state the opening line, before the review starts, so the plan is visible an
 Run two reviews in parallel over the routed files. The main context spawns the subagents and does not read the routed files itself.
 
 - **Rules**: a subagent loads the `coding` skill and checks each routed file against it and against the repo's written rules. It reports a line that breaks a rule, names the section, and folds every copy of one problem into one finding that lists its locations. A rule the change owes another file (a doc to update, a test to extend) is reported at that file, even outside the diff. On a large scope, shard it into several subagents, one per slice of the tree.
-- **Judgment**: the `polish` panel reviews the same files. Run only its panel. Its parsing, opening line, synthesis, and report steps do not apply, because fgilio-review owns the scope, the opening line, the merge, and the output. Comment wording and density belong to the rules subagent, so tell the personas to skip them. Docs, agent prompts and tests in scope stay in every persona's lens.
+- **Judgment**: the `polish` panel reviews the same files. Run only its panel section, because fgilio-review owns the scope, the opening line, the merge, and the output. Comment wording and density belong to the rules subagent, so tell the personas to skip them. Docs, agent prompts and tests in scope stay in every persona's lens.
 
 The rules subagent also checks a routed PR title and description against the `coding` skill's PR Descriptions section, and every claim in them (scope, out of scope, deployment) against the whole diff. On a sharded scope, one subagent that reads the whole diff owns this check. It reports a finding only when they mislead a reviewer: they state the change wrongly, do not say why, describe a design that did not ship, or take much more than a minute to read. Wording and style are not findings.
 
@@ -71,16 +71,16 @@ Load `coding` and `polish` from the same install as this skill: `coding:coding` 
 
 Every finding uses one format, whichever lens produced it:
 
-- **Location**: `file:line`, a line range, or `PR description`. A finding folded from several places lists each one.
+- **Location**: `file:line`, a line range, or `PR description`. List every site found, and any part of the tree left unsearched for more.
 - **Source**: the `coding` section or the `polish` persona behind it.
 - **Class**: `design` (structure, naming, or ownership, possibly across files) or `mechanical` (local, one clear fix: cut a comment, use the framework idiom, split a guard).
-- **Behavior**: `unchanged`, or `changes:` followed by what a user, an operator, or a caller sees differently (a URL, a log key, an error message, a control).
+- **Behavior**: `unchanged` and the reason, or `changes:` followed by what the code does today, the line that shows it, and what a user, an operator, or a caller sees differently (a URL, a log key, an error message, a control).
 - **Contracts**: when the fix touches an interface, the callers and external contracts it must keep working. Omit it otherwise.
 - **Problem**: one sentence on the cost, or the rule the line breaks.
 - **Evidence**: for a convention claim, two or more comparable sites that hold the convention, or the written rule that states it. Omit it otherwise.
 - **Fix**: one sentence, or a committable suggestion.
 
-Correctness is out of scope. Tell the rules subagent and each `polish` persona not to trace races, failure paths, or edge-case inputs, and to report no bugs. The `coding` rules judge how the code reads and how it will change, so never file a bug under one of them.
+Correctness is out of scope. Tell the rules subagent to report no bugs, and to trace races, failure paths, or edge-case inputs only where it compares a fix with the code it replaces. The `coding` rules judge how the code reads and how it will change, so never file a bug under one of them.
 
 ## Merge
 
@@ -102,7 +102,7 @@ Then place each finding in one of three parts of the output:
 
 | Part | What goes in it |
 | --- | --- |
-| **Findings** | Every `design` finding, and every finding whose behavior `changes`. Each one needs its own decision. |
+| **Findings** | Every `design` finding, every finding whose behavior `changes`, and every finding marked "source not checked". Each one needs its own decision. |
 | **Checklist** | `mechanical` findings with behavior `unchanged`, numbered `M1`, `M2`, … One reply can settle them all. A fix to the PR title or description is public, so it never goes here. |
 | **Questions** | Product calls, numbered `Q1`, `Q2`, … |
 
@@ -111,7 +111,7 @@ Then place each finding in one of three parts of the output:
 In every mode, give the merged list to a fresh subagent, together with the earlier findings. It checks each finding in three steps and writes down the result of each, so a verdict without the three results is incomplete:
 
 1. **The problem**: the cited lines show it. A cited rule exists and applies to these lines. A convention's evidence sites exist and do the same job as the flagged code.
-2. **The fix**: it works as written. The subagent reads the callers of anything the fix renames, moves, or deletes, and the signature and return type of any framework or library method the fix calls, in the installed source (`vendor/`, `node_modules/`). When that source is not installed, the fix says so ("signature not checked"), and the finding cannot stay in the checklist. A fix marked `unchanged` gets the reason it changes nothing. A fix that deletes a test names the test that still covers each removed case. Checking the fix is not a bug hunt: the subagent traces only the effect of the proposed change.
+2. **The fix**: it works as written, and its **Behavior** line is true. The subagent reads the callers of anything the fix renames, moves, or deletes, and the signature and return type of any framework or library method the fix calls, in the installed source (`vendor/`, `node_modules/`). When the fix leaves a job to the framework or a library (it deletes an override, or swaps local code for a call), the subagent reads that implementation too, with its defaults and the project's configuration. When that source is not installed, the finding's **Behavior** line becomes "source not checked", and the finding moves to the findings. The subagent also finishes any search for other sites that a reviewer left open. A fix marked `unchanged` gets the reason it changes nothing. A fix marked `changes:` gets both halves checked: the code does today what the line says, and the fix changes it. A fix that deletes a test names the test that still covers each removed case. Checking the fix is not a bug hunt: the subagent traces only the effect of the proposed change.
 3. **The history**: no earlier finding covers it, or it brings the new fact the merge requires.
 
 It returns keep, drop, or move (to a question, or between the findings and the checklist), with a one-line reason. It never folds one finding into another: when another item's fix also delivers it, both stay, with a dependency note. A fix the subagent amends goes through step 2 again, and every type, class or function a fix adds must resolve in its file. It drops a finding when the lines do not show the problem, when the fix would not solve it or would break a caller, a type, or a test, or when an earlier finding covers it. A finding that depends on another one stays. Above 20 findings, split the list by file across several subagents. Once every verdict is in, drop each finding that requires a dropped one, unless the work of the dropped one already exists in the code. Report how many were dropped and moved alongside the final list.
@@ -125,7 +125,7 @@ Present the three parts: the findings, the checklist, and the questions, each in
 Apply the fixes in this order, gated on class and behavior:
 
 1. Confirm with the user each item of the findings, each question, and any fix to the PR title or description, which is public. The checklist needs no confirmation.
-2. Apply the confirmed fixes and the checklist in dependency order. Skip declined fixes and work already done. Hold a fix until the fixes it requires are in place. Drop checklist items whose lines an earlier fix deleted, and re-anchor items whose lines moved.
+2. Apply the confirmed fixes and the checklist in dependency order. Skip declined fixes and work already done. Hold a fix until the fixes it requires are in place. Hold a fix marked "source not checked" until that source is read and the fix passes step 2 of Verify, and confirm it again when its **Behavior** line changes. Drop checklist items whose lines an earlier fix deleted, and re-anchor items whose lines moved.
 3. Run the repo's checks once (tests, linters, hooks). If a fix breaks them, revert that fix with the fixes that require it, then run the checks again. Report anything reverted or held.
 
 Fixes that will not fit one pull request are cut by the `coding` skill's Landing Changes section before the first edit.
