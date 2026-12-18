@@ -94,7 +94,7 @@ Merge the findings into one list:
 - **Preferences**: any other finding that names no cost and cites no rule is dropped. So is a convention claim without its evidence.
 - **Earlier findings**: a finding that raises a point an earlier finding on this PR already raised is dropped, whatever became of that point (fixed, declined, still open). It stays only when it brings a fact the earlier thread did not weigh, and then it links that thread and states the fact. A finding whose fix would undo a change made for an earlier finding follows the same rule. A decision recorded on this PR wins over a general convention.
 - **Class**: when merged sources give different classes, keep the one that comes first in the order below.
-- **Dependencies**: when one fix makes another unnecessary or possible, say so on both findings.
+- **Dependencies**: when one fix requires another or makes it unnecessary, say so on both findings. When two findings need the same edit, one carries it and the other points at it.
 - **Order**: `design`, then `mechanical`. Within a class, an enabling fix comes before the fixes it unlocks, then the finding whose cost reaches the most callers comes first.
 - **Disagreements**: where the lenses propose different fixes, or a persona's no-change verdict covers lines another source flagged, say so and which way to lean. No-change verdicts stay out of the list.
 
@@ -114,7 +114,7 @@ In every mode, give the merged list to a fresh subagent, together with the earli
 2. **The fix**: it works as written. The subagent reads the callers of anything the fix renames, moves, or deletes, and the signature and return type of any framework or library method the fix calls, in the installed source (`vendor/`, `node_modules/`). When that source is not installed, the fix says so ("signature not checked"), and the finding cannot stay in the checklist. A fix marked `unchanged` gets the reason it changes nothing. A fix that deletes a test names the test that still covers each removed case. Checking the fix is not a bug hunt: the subagent traces only the effect of the proposed change.
 3. **The history**: no earlier finding covers it, or it brings the new fact the merge requires.
 
-It returns keep, drop, or move (to a question, or between the findings and the checklist), with a one-line reason. It never folds one finding into another: when another item's fix also delivers it, both stay, with a dependency note. A fix the subagent amends goes through step 2 again, and every type, class or function a fix adds must resolve in its file. It drops a finding when the lines do not show the problem, when the fix would not solve it or would break a caller, a type, or a test, or when an earlier finding covers it. A finding that depends on another one stays. Above 20 findings, split the list by file across several subagents. Report how many were dropped and moved alongside the final list.
+It returns keep, drop, or move (to a question, or between the findings and the checklist), with a one-line reason. It never folds one finding into another: when another item's fix also delivers it, both stay, with a dependency note. A fix the subagent amends goes through step 2 again, and every type, class or function a fix adds must resolve in its file. It drops a finding when the lines do not show the problem, when the fix would not solve it or would break a caller, a type, or a test, or when an earlier finding covers it. A finding that depends on another one stays. Above 20 findings, split the list by file across several subagents. Once every verdict is in, drop each finding that requires a dropped one, unless the work of the dropped one already exists in the code. Report how many were dropped and moved alongside the final list.
 
 ## report (default)
 
@@ -124,12 +124,13 @@ Present the three parts: the findings, the checklist, and the questions, each in
 
 Apply the fixes in this order, gated on class and behavior:
 
-1. Confirm with the user each item of the findings, each question, and any fix to the PR title or description, which is public. Apply the confirmed fixes and skip anything declined.
-2. Drop checklist items whose lines step 1 deleted, and re-anchor items whose lines moved.
-3. Apply the checklist directly.
-4. Run the repo's checks once (tests, linters, hooks). If a fix breaks them, revert that fix and report it.
+1. Confirm with the user each item of the findings, each question, and any fix to the PR title or description, which is public. The checklist needs no confirmation.
+2. Apply the confirmed fixes and the checklist in dependency order. Skip declined fixes and work already done. Hold a fix until the fixes it requires are in place. Drop checklist items whose lines an earlier fix deleted, and re-anchor items whose lines moved.
+3. Run the repo's checks once (tests, linters, hooks). If a fix breaks them, revert that fix with the fixes that require it, then run the checks again. Report anything reverted or held.
 
-If there is no interactive user to confirm with (a scheduled routine, say), do not block and do not silently apply risky changes. Skip step 1, run steps 3 and 4, and leave the findings and the questions as a comment on the current branch's PR (see `comment`), so nothing is lost.
+Fixes that will not fit one pull request are cut by the `coding` skill's Landing Changes section before the first edit.
+
+If there is no interactive user to confirm with (a scheduled routine, say), do not block and do not silently apply risky changes. Skip step 1, run steps 2 and 3 on the checklist alone, and leave the findings, the questions and the held fixes as a comment on the branch's PR (see `comment`), so nothing is lost. With no PR, return them in the report.
 
 ## comment
 
