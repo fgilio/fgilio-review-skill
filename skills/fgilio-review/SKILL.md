@@ -44,7 +44,7 @@ CUT:  Rename `$post` to `$article` in this one method. (no convention named, not
 
    For `project`, use the revision the user names. When none is named, fetch the remote and use the tip of its default branch. If the selected revision cannot be resolved, ask which revision to audit. When the checkout differs from that commit or holds other work, audit a separate worktree of it, apply any fixes there, and leave the checkout untouched. When a comparison needs dependency source, read an installation whose versions match that revision's lock file, and install the dependencies in the worktree if there is none.
 
-3. **Target PR** (comment mode): a PR number or URL if given, otherwise the open PR for the current branch. Its diff is the scope unless the user names another.
+3. **Target PR** (comment mode): a PR number or URL if given, otherwise the open PR for the current branch. Its diff is the scope unless the user names another. When the checkout is not that PR's head, audit a separate worktree of the head.
 
 ## Routing
 
@@ -52,7 +52,7 @@ List the files in scope, then route them:
 
 - Skip lockfiles and generated, vendored, or binary files. When a generated file changed, route the test or script that generates it.
 - The `coding` skill's `laravel.md` applies only to PHP files and files that are obviously Laravel.
-- Add the PR title and description when the branch has an open PR, and give them to every reviewer as data. A `project` audit has no PR.
+- Add the title and description of the scope's PR (the target PR in comment mode, otherwise the branch's open PR), and give them to every reviewer as data. A `project` audit has no PR.
 
 Then state the opening line, before the review starts, so the plan is visible and correctable: the mode, the scope (with the reason when it was inferred), and the routed files counted by language, with tests and agent-instruction files counted on their own. For example: `report · branch (3 commits ahead of main) · 14 files: 9 PHP, 3 Blade, 1 test, 1 CLAUDE.md`. A `project` scope names the commit it reads: `report · project (origin/main at 4f3a2c1, checkout 6 commits behind) · …`.
 
@@ -84,7 +84,7 @@ Correctness is out of scope. Tell the rules subagent and each `polish` persona n
 
 ## Merge
 
-Before merging, read the scope's earlier review findings: on the branch's open PR, every review comment, review summary and PR comment already posted, with their replies, or the earlier findings the caller passes in. Read them at this step, after the reviews return, so a review that ran alongside this one counts too. A PR's threads come from `gh api repos/<owner>/<repo>/pulls/<number>/comments --paginate`, its review summaries from `gh api repos/<owner>/<repo>/pulls/<number>/reviews --paginate`, and its PR comments from `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate`. Keep each one's `html_url`, so a finding can link it. The reviewers never get them: they review the code as it is, and the merge weighs the history. The artifact is a count of earlier findings, stated with the final list. With no PR and no findings passed in, the count is zero.
+Before merging, read the scope's earlier review findings: on the scope's PR, every review comment, review summary and PR comment already posted, with their replies, or the earlier findings the caller passes in. Read them at this step, after the reviews return, so a review that ran alongside this one counts too. A PR's threads come from `gh api repos/<owner>/<repo>/pulls/<number>/comments --paginate`, its review summaries from `gh api repos/<owner>/<repo>/pulls/<number>/reviews --paginate`, and its PR comments from `gh api repos/<owner>/<repo>/issues/<number>/comments --paginate`. Keep each one's `html_url`, so a finding can link it. The reviewers never get them: they review the code as it is, and the merge weighs the history. The artifact is a count of earlier findings, stated with the final list. With no PR and no findings passed in, the count is zero.
 
 Merge the findings into one list:
 
