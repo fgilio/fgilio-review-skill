@@ -43,12 +43,15 @@ Installs through the [fgilio marketplace](https://github.com/fgilio/claude-plugi
 
 Install the [coding skill](https://github.com/fgilio/coding-skill#manual-clone) and the [polish skill](https://github.com/fgilio/polish-skill#manual-clone) first. Manual clones do not resolve plugin dependencies.
 
-Clone and symlink into your Claude Code skills directory:
+Clone and symlink both skills into your Claude Code skills directory:
 
 ```bash
 git clone https://github.com/fgilio/fgilio-review-skill.git ~/dev/skills/fgilio-review-skill
 ln -s ~/dev/skills/fgilio-review-skill/skills/maintainability-review ~/.claude/skills/maintainability-review
+ln -s ~/dev/skills/fgilio-review-skill/skills/fgilio-review ~/.claude/skills/fgilio-review
 ```
+
+The `fgilio-review` link serves callers that ask for that name. It reads the skill through the `maintainability-review` link next to it, so an install that has the first link needs the second.
 
 This path also works with any agent that supports the open [Agent Skills](https://agentskills.io) format. Updates require a manual `git pull`.
 

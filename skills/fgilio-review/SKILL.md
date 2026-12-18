@@ -14,4 +14,4 @@ disable-model-invocation: true
 
 Read [../maintainability-review/SKILL.md](../maintainability-review/SKILL.md), relative to this file, and follow it as the skill to run. Pass it the arguments of this invocation unchanged: the mode, the scope, and the PR. Where that file says "this skill" or "this skill's directory", it means `maintainability-review`.
 
-When that file is missing, the install is incomplete: stop and say so. Never run another review under this name.
+When that file is missing, the install is incomplete: stop and say that the `maintainability-review` skill must be installed next to this one. Never run another review under this name.
