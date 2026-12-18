@@ -11,7 +11,7 @@ Everything lives in [SKILL.md](skills/fgilio-review/SKILL.md).
 One skill, three modes, selected by the first argument:
 
 - **report (default)**: `/fgilio-review` presents the merged findings. Writes no code.
-- **address**: `/fgilio-review address` applies the fixes: confirmed structural ones first, then mechanical ones directly, then runs the repo's checks and reverts any fix that breaks them. In a non-interactive routine it posts the findings that need confirmation as PR comments instead of blocking.
+- **address**: `/fgilio-review address` applies the confirmed fixes and the checklist in dependency order, then runs the repo's checks and reverts any fix that breaks them. In a non-interactive routine it applies the checklist alone and leaves the findings that need confirmation on the PR, or in the report when there is no PR.
 - **comment**: `/fgilio-review comment` posts the findings as a single PR review, with one inline comment per finding at the relevant lines where possible.
 
 Optionally scope the review (without `--scope` it is inferred from context: uncommitted changes, the branch, or the whole project when the request covers it or there is no diff):
