@@ -22,7 +22,7 @@ Optionally scope the review (without `--scope` it is inferred from context: unco
 /maintainability-review comment 65  # target a specific PR
 ```
 
-The commands above assume a skills-directory install. Installed as a plugin, skills are namespaced as `/<plugin>:<skill>`, so the command becomes `/fgilio-review:maintainability-review`.
+The commands above assume a skills-directory install. Installed as a plugin, skills are namespaced as `/<plugin>:<skill>`, so the command becomes `/maintainability-review:maintainability-review`.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Installs through the [fgilio marketplace](https://github.com/fgilio/claude-plugi
 
 ```text
 /plugin marketplace add fgilio/claude-plugins
-/plugin install fgilio-review@fgilio
+/plugin install maintainability-review@fgilio
 ```
 
 ### Manual clone
@@ -46,9 +46,9 @@ Install the [coding skill](https://github.com/fgilio/coding-skill#manual-clone) 
 Clone and symlink both skills into your Claude Code skills directory:
 
 ```bash
-git clone https://github.com/fgilio/fgilio-review-skill.git ~/dev/skills/fgilio-review-skill
-ln -s ~/dev/skills/fgilio-review-skill/skills/maintainability-review ~/.claude/skills/maintainability-review
-ln -s ~/dev/skills/fgilio-review-skill/skills/fgilio-review ~/.claude/skills/fgilio-review
+git clone https://github.com/fgilio/maintainability-review-skill.git ~/dev/skills/maintainability-review-skill
+ln -s ~/dev/skills/maintainability-review-skill/skills/maintainability-review ~/.claude/skills/maintainability-review
+ln -s ~/dev/skills/maintainability-review-skill/skills/fgilio-review ~/.claude/skills/fgilio-review
 ```
 
 The `fgilio-review` link serves callers that ask for that name. It reads the skill through the `maintainability-review` link next to it, so an install that has the first link needs the second.

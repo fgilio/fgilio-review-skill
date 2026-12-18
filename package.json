@@ -1,5 +1,5 @@
 {
-  "name": "fgilio-review-skill",
+  "name": "maintainability-review-skill",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",
